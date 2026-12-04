@@ -13,14 +13,14 @@ body {
 
 html[data-theme="light"] {
   color-scheme: light;
-  --page-bg: #fffdf4;
+  --page-bg: #faf9f5;
   --surface: #ffffff;
-  --surface-soft: #fff9df;
+  --surface-soft: #f0efeb;
   --text: #29261d;
-  --muted: #675f48;
-  --border: #e8d981;
+  --muted: #625d50;
+  --border: rgba(41, 38, 29, 0.16);
   --accent-text: #725a00;
-  --shadow: 0 12px 28px rgba(71, 57, 0, 0.09);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   background: var(--page-bg);
   color: var(--text);
 }
@@ -29,12 +29,12 @@ html[data-theme="dark"] {
   color-scheme: dark;
   --page-bg: var(--color-bg-dark);
   --surface: #1c1c1c;
-  --surface-soft: #292511;
+  --surface-soft: #292929;
   --text: var(--color-text-dark);
-  --muted: #c1ba9c;
-  --border: rgba(255, 215, 0, 0.3);
+  --muted: #c2c0b9;
+  --border: rgba(255, 255, 255, 0.16);
   --accent-text: var(--color-accent);
-  --shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
   background: var(--page-bg);
   color: var(--text);
 }
@@ -62,26 +62,25 @@ header {
   justify-content: space-between;
   max-width: 1200px;
   margin: 0 auto;
-  padding-bottom: 14px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--border);
 }
 
 h1 {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   color: var(--text);
   font-size: clamp(1.4rem, 3vw, 1.8rem);
-  letter-spacing: -0.035em;
+  font-weight: 600;
 }
 
 h1::before {
   width: 12px;
   height: 12px;
-  border-radius: 50%;
+  border-radius: 2px;
   background: var(--color-accent);
-  box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.18);
   content: "";
 }
 
@@ -96,16 +95,28 @@ button {
   place-items: center;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--surface);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  font-size: 20px;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  color: var(--text);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
 #themeToggle:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-accent);
+  background: var(--surface-soft);
+}
+
+#themeToggle .theme-icon {
+  width: 20px;
+  height: 20px;
+}
+
+#themeToggle .theme-icon--sun,
+html[data-theme="dark"] #themeToggle .theme-icon--moon {
+  display: none;
+}
+
+html[data-theme="dark"] #themeToggle .theme-icon--sun {
+  display: block;
 }
 
 #themeToggle:focus-visible,
@@ -114,8 +125,8 @@ button {
 .search-history-item:focus-visible,
 .clear-history-button:focus-visible,
 .more:focus-visible {
-  outline: 3px solid rgba(255, 215, 0, 0.55);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 main {
@@ -127,19 +138,19 @@ main {
 .search-wrap {
   box-sizing: border-box;
   width: 100%;
-  padding: 18px 0 12px;
+  padding: 16px 0 12px;
 }
 
 #searchBox {
   box-sizing: border-box;
   width: 100%;
-  min-height: 54px;
-  padding: 14px 16px;
+  min-height: 56px;
+  padding: 12px 16px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 10px;
   outline: none;
   background: var(--surface);
-  box-shadow: 0 4px 14px rgba(71, 57, 0, 0.05);
+  box-shadow: none;
   color: var(--text);
   font: inherit;
   font-size: 17px;
@@ -153,7 +164,7 @@ main {
 
 #searchBox:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.2);
+  box-shadow: none;
 }
 
 .overlay {
@@ -182,7 +193,7 @@ main {
   box-sizing: border-box;
   width: 100%;
   max-width: 1200px;
-  margin: 18px auto 0;
+  margin: 16px auto 0;
   padding: 0;
   background: transparent;
 }
@@ -213,10 +224,10 @@ main {
   min-height: clamp(280px, 30vw, 380px);
   padding: clamp(22px, 3.2vw, 32px);
   border: 0;
-  border-radius: clamp(18px, 2vw, 24px);
+  border-radius: 20px;
   background: #ffffff;
   color: #111111;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
 .product-name {
@@ -224,7 +235,7 @@ main {
   margin: 0;
   color: #111111;
   font-size: clamp(18px, 2vw, 22px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -238,6 +249,7 @@ main {
 .product-line {
   margin: 0;
   color: #111111;
+  font-variant-numeric: tabular-nums;
   font-size: clamp(16px, 1.6vw, 18px);
   font-weight: 400;
   line-height: 1.35;
@@ -264,7 +276,7 @@ main {
 
 .more {
   min-height: 32px;
-  margin-left: 6px;
+  margin-left: 4px;
   padding: 2px 4px;
   border: 0;
   background: transparent;
@@ -283,7 +295,7 @@ main {
 .barcode-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-top: 8px;
 }
 
@@ -294,10 +306,10 @@ main {
 .barcode-option {
   min-height: 36px;
   max-width: 100%;
-  padding: 5px 9px;
-  border: 1px solid #d8ca83;
+  padding: 4px 8px;
+  border: 1px solid #d5d2c7;
   border-radius: 8px;
-  background: #fffdf4;
+  background: #f9f8f4;
   color: #29261d;
   font: inherit;
   font-size: 14px;
@@ -308,7 +320,7 @@ main {
 .barcode-option[aria-pressed="true"] {
   border-color: #725a00;
   background: #fff4b8;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .barcode-error {
@@ -322,7 +334,7 @@ main {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: clamp(10px, 3.8vw, 42px) 0 0;
+  padding: clamp(12px, 3.8vw, 40px) 0 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -354,7 +366,7 @@ main {
   position: relative;
   width: min(240px, 75vw);
   height: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--surface-soft);
@@ -365,7 +377,7 @@ main {
   height: 100%;
   border-radius: inherit;
   background-color: var(--color-accent);
-  transition: width 0.3s ease;
+  transition: none;
 }
 
 .loader-text {
@@ -376,17 +388,14 @@ main {
 }
 
 #signature {
-  position: fixed;
-  right: 16px;
-  bottom: 12px;
+  width: max-content;
+  margin: 32px 16px 12px auto;
   color: var(--accent-text);
   font-family: "WindSong", cursive;
   font-size: 20px;
   opacity: 0.8;
   pointer-events: none;
   user-select: none;
-  transition: color 0.3s ease, opacity 0.3s ease;
-  animation: fadeIn 1s ease-in-out;
 }
 
 .search-history {
@@ -395,7 +404,7 @@ main {
   clear: both;
   width: 100%;
   max-width: 1200px;
-  margin: 22px auto 70px;
+  margin: 24px auto 32px;
   padding: 0;
 }
 
@@ -404,26 +413,24 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .search-history-title {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-size: 14px;
+  font-weight: 600;
   text-align: left;
-  text-transform: uppercase;
 }
 
 .clear-history-button {
-  min-height: 30px;
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 4px 12px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 8px;
   background: transparent;
-  color: var(--accent-text);
+  color: var(--text);
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -431,7 +438,6 @@ main {
 }
 
 .clear-history-button:hover {
-  border-color: var(--color-accent);
   background: var(--surface-soft);
 }
 
@@ -449,7 +455,7 @@ main {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 11px 13px;
+  padding: 12px 16px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
@@ -461,7 +467,6 @@ main {
 }
 
 .search-history-item:hover {
-  border-color: var(--color-accent);
   background: var(--surface-soft);
 }
 
@@ -477,21 +482,16 @@ main {
   flex: 0 0 auto;
   max-width: 42%;
   margin-left: auto;
-  padding: 3px 9px;
+  padding: 4px 8px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--surface-soft);
-  color: var(--accent-text);
+  color: var(--muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 0.8; }
 }
 
 @media (max-width: 420px) {
@@ -533,7 +533,7 @@ main {
 /* Responsive app sizing */
 @media (max-width: 599px) {
   body {
-    padding: 14px;
+    padding: 16px;
   }
 
   header,
@@ -548,8 +548,8 @@ main {
   }
 
   #searchBox {
-    min-height: 50px;
-    padding: 12px 14px;
+    min-height: 52px;
+    padding: 12px 16px;
     font-size: 16px;
   }
 
@@ -576,7 +576,7 @@ main {
   }
 
   header {
-    padding-bottom: 18px;
+    padding-bottom: 20px;
   }
 
   .search-wrap {
@@ -584,14 +584,9 @@ main {
   }
 
   #searchBox {
-    min-height: 58px;
-    padding: 16px 18px;
+    min-height: 60px;
+    padding: 16px 20px;
     font-size: 18px;
-  }
-
-  .search-wrap {
-    top: 88px;
-    padding-bottom: 16px;
   }
 
   #themeToggle {
@@ -620,7 +615,7 @@ main {
   }
 
   .search-wrap {
-    padding: 30px clamp(20px, 2vw, 36px) 16px;
+    padding: 24px clamp(20px, 2vw, 36px) 16px;
   }
 
   #result {
@@ -639,20 +634,20 @@ main {
 
 
   #searchBox {
-    min-height: 62px;
-    padding: 18px 20px;
+    min-height: 64px;
+    padding: 16px 20px;
     font-size: 20px;
-    border-radius: 16px;
+    border-radius: 10px;
   }
 
   #result {
-    margin-top: 28px;
+    margin-top: 24px;
   }
 
   .product-card {
     max-width: 1160px;
     min-height: 320px;
-    padding: 36px 42px;
+    padding: 32px 40px;
   }
 
   .product-name {
@@ -664,12 +659,12 @@ main {
   }
 
   .barcode-img {
-    padding-top: 34px;
+    padding-top: 32px;
   }
 
   .search-history {
     max-width: 1160px;
-    margin-top: 28px;
+    margin-top: 24px;
   }
 
   .search-history-list {
@@ -679,8 +674,8 @@ main {
   }
 
   .search-history-item {
-    min-height: 58px;
-    padding: 14px 16px;
+    min-height: 60px;
+    padding: 12px 16px;
     font-size: 15px;
   }
 
