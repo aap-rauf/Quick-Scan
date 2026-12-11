@@ -373,7 +373,13 @@ main {
   height: 100%;
   border-radius: inherit;
   background-color: var(--color-accent);
-  transition: none;
+  transition: width 150ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-fill {
+    transition: none;
+  }
 }
 
 .loader-text {
