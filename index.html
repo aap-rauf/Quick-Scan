@@ -26,13 +26,16 @@
 
     <!-- Search bar directly under header -->
     <div class="search-wrap">
-      <input
-        type="text"
-        id="searchBox"
-        placeholder="Enter last 6-7 digits or SKU"
-        autocomplete="off"
-        aria-label="Search"
-      />
+      <div class="search-field">
+        <input
+          type="text"
+          id="searchBox"
+          placeholder="Enter last 6-7 digits or SKU"
+          autocomplete="off"
+          aria-label="Search"
+        />
+        <button id="clearSearch" type="button" aria-label="Clear search" hidden>×</button>
+      </div>
     </div>
   </div>
 
@@ -48,6 +51,26 @@
 
   <!-- Main script -->
   <script src="script.js"></script>
+
+  <script>
+    (() => {
+      const searchBox = document.getElementById("searchBox");
+      const clearButton = document.getElementById("clearSearch");
+
+      function updateClearButton() {
+        clearButton.hidden = searchBox.value.length === 0;
+      }
+
+      searchBox.addEventListener("input", updateClearButton);
+      window.addEventListener("pageshow", updateClearButton);
+      clearButton.addEventListener("click", () => {
+        searchBox.value = "";
+        searchBox.focus();
+        searchBox.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      updateClearButton();
+    })();
+  </script>
 
   <!-- Service worker -->
   <script>
