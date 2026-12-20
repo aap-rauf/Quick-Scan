@@ -1338,6 +1338,21 @@ async function reloadSheetData() {
 // SEARCH HISTORY
 // ============================================================
 
+// History is newest first. Keep the latest lookup for each product.
+function uniqueHistory(rows) {
+  const products = new Set();
+  const queries = new Set();
+  return rows.filter(row => {
+    const query = String(typeof row === "string" ? row : row?.query || "").trim().toLowerCase();
+    const sku = String(row?.sku || "").trim().toUpperCase();
+    const key = sku ? "sku:" + sku : row?.barcode ? "barcode:" + row.barcode : "";
+    if (!query || queries.has(query) || (key && products.has(key))) return false;
+    queries.add(query);
+    if (key) products.add(key);
+    return true;
+  }).slice(0, MAX_HISTORY);
+}
+
 function getSearchHistory() {
 
   try {
@@ -1357,9 +1372,16 @@ function getSearchHistory() {
       JSON.parse(saved);
 
 
-    return Array.isArray(history)
-      ? history
-      : [];
+    if (!Array.isArray(history)) return [];
+    const cleaned = uniqueHistory(history);
+    if (cleaned.length !== history.length) {
+      try {
+        localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(cleaned));
+      } catch {
+        // Still display clean history if browser storage is read-only.
+      }
+    }
+    return cleaned;
 
   }
 
@@ -1453,13 +1475,6 @@ function saveSearchHistory(
 
     });
 
-  // Remove duplicate search
-  history =
-    history.filter(item =>
-      String(item.query || "").toLowerCase() !==
-      query.toLowerCase()
-    );
-
   // Add newest first
   history.unshift({
     query: query,
@@ -1468,12 +1483,7 @@ function saveSearchHistory(
     sku: String(sku || "")
   });
 
-  // Keep only 10
-  history =
-    history.slice(
-      0,
-      MAX_HISTORY
-    );
+  history = uniqueHistory(history);
 
   localStorage.setItem(
     SEARCH_HISTORY_KEY,
