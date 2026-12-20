@@ -4,8 +4,57 @@
 // + LAST 10 SEARCH HISTORY
 // ============================================================
 
-const SHEET_URL =
-  "https://docs.google.com/spreadsheets/d/1vtZ2Xmb4eKPFs_v-D-nVNAm2_d2TtqqaMFO93TtaKxM/gviz/tq?tqx=out:json";
+// Both GitHub Pages apps share this read-only feed cache. Never store local overrides here.
+const sharedSheet = (() => {
+  const base = 'https://docs.google.com/spreadsheets/d/1vtZ2Xmb4eKPFs_v-D-nVNAm2_d2TtqqaMFO93TtaKxM/gviz/tq?headers=1&tqx=out:json&';
+  const feeds = {
+    products: ['gid=194156590&range=A1:D', ['sku','product name','barcodes']],
+    stores: ['gid=97757198&range=A1:B', ['store name','store id']]
+  };
+  const db = new Promise((resolve,reject)=>{
+    const req=indexedDB.open('shared-store-directory-v1',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('feeds');
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=req.onblocked=()=>reject(req.error);
+  }).catch(()=>null);
+  async function cache(key,value){
+    const conn=await db;
+    if(!conn)return;
+    return new Promise((resolve,reject)=>{
+      const tx=conn.transaction('feeds',value?'readwrite':'readonly');
+      const store=tx.objectStore('feeds');
+      const req=value?store.put(value,key):store.get(key);
+      tx.oncomplete=()=>resolve(req.result);
+      tx.onabort=tx.onerror=()=>reject(tx.error);
+    }).catch(()=>null);
+  }
+  async function read(key,force=false){
+    const previous=await cache(key);
+    if(!force && previous && Date.now()-previous.at<870000)return previous;
+    try{
+      const [query,headers]=feeds[key];
+      const response=await fetch(base+query,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
+      if(!response.ok)throw Error('Sheet unavailable');
+      const text=await response.text();
+      const result=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+      const table=result.table;
+      if(!headers.every((h,i)=>table?.cols[i]?.label.trim().toLowerCase()===h))throw Error('Unexpected sheet headers');
+      const category=/^(parent[ _])?category$/i.test(table.cols[3]?.label?.trim());
+      const rows=table.rows.map(r=>headers.map((_,i)=>String(r.c[i]?.v??'').trim())
+        .concat(category?[String(r.c[3]?.v??'').trim()]:[])).filter(r=>r[0]&&r[1]);
+      if(!rows.length || (key==='products'&&!rows.some(r=>r[2]&&r[0]!=='VVVVVV'&&r[0]!=='DISLO')))throw Error('Empty sheet');
+      const fresh={at:Date.now(),version:result.sig,rows};
+      await cache(key,fresh);
+      return fresh;
+    }catch(e){
+      if(!previous)throw e;
+      return {...previous,offline:true};
+    }
+  }
+  return {cache,read:(key,force)=>navigator.locks?.request?
+    navigator.locks.request('shared-sheet-'+key,()=>read(key,force)):read(key,force)};
+})();
+
 
 const INVENTORY_CACHE_KEY = "easyScanInventory";
 const INVENTORY_VERSION_KEY = "easyScanInventoryVersion";
@@ -109,6 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
       () => {
 
         reloadSheetData();
+        refreshDirectory(true);
 
       }
     );
@@ -722,44 +772,10 @@ async function updateInventoryInBackground() {
 // DOWNLOAD GOOGLE SHEET
 // ============================================================
 
-async function downloadLatestInventory() {
-
-  const url =
-    SHEET_URL +
-    "&nocache=" +
-    Date.now();
-
-
+async function downloadLatestInventory(force=false) {
   try {
-
-    const response =
-      await fetch(
-        url,
-        {
-          method: "GET",
-          cache: "no-store"
-        }
-      );
-
-
-    if (!response.ok) {
-
-      throw new Error(
-        "Google Sheet HTTP error: " +
-        response.status
-      );
-
-    }
-
-
-    const text =
-      await response.text();
-
-
-    const newData =
-      processSheetData(text);
-
-
+    const feed=await sharedSheet.read('products',force);
+    const newData=processSheetData(feed.rows);
     const version =
       createDataVersion(
         newData
@@ -815,6 +831,7 @@ async function downloadLatestInventory() {
 // OFFLINE INVENTORY BACKUP
 // ============================================================
 
+let backedUpVersion;
 async function saveInventoryBackup(
   inventory,
   version
@@ -846,6 +863,7 @@ async function saveInventoryBackup(
         }
       )
     );
+    backedUpVersion=version;
 
   }
 
@@ -922,72 +940,13 @@ async function getInventoryBackup() {
 // PROCESS GOOGLE SHEET JSON
 // ============================================================
 
-function processSheetData(txt) {
-
-  const start =
-    txt.indexOf("{");
-
-  const end =
-    txt.lastIndexOf("}");
-
-
-  if (
-    start === -1 ||
-    end === -1
-  ) {
-
-    throw new Error(
-      "Invalid Google Sheet response"
-    );
-
-  }
-
-
-  const json =
-    JSON.parse(
-      txt.substring(
-        start,
-        end + 1
-      )
-    );
-
-
-  if (
-    !json.table ||
-    !Array.isArray(
-      json.table.rows
-    )
-  ) {
-
-    throw new Error(
-      "Google Sheet rows not found"
-    );
-
-  }
-
-
-  return json.table.rows.map(
-    row => {
-
-      const skuOriginal =
-        row.c?.[0]?.v ?? "";
-
-
-      const nameOriginal =
-        row.c?.[1]?.v ?? "";
-
-
-      const barcodeCell =
-        String(
-          row.c?.[2]?.v ?? ""
-        ).trim();
-
-
+function processSheetData(rows) {
+  return rows.map(([skuOriginal,nameOriginal,barcodeCell]) => {
       const barcodeList =
         barcodeCell
 
           ? barcodeCell
-              .split(",")
+              .split(/[,;|]/)
               .map(
                 b => b.trim()
               )
@@ -1040,6 +999,12 @@ function saveInventory(
 
   try {
 
+    // Keep large snapshots out of the quota shared with PO drafts.
+    if(backedUpVersion===version && inventory.length>5000){
+      localStorage.removeItem(INVENTORY_CACHE_KEY);
+      localStorage.setItem(INVENTORY_VERSION_KEY,version);
+      return;
+    }
     localStorage.setItem(
       INVENTORY_CACHE_KEY,
       JSON.stringify(
@@ -1232,7 +1197,7 @@ async function reloadSheetData() {
   try {
 
     const result =
-      await downloadLatestInventory();
+      await downloadLatestInventory(true);
 
 
     clearInterval(
@@ -1741,3 +1706,42 @@ function escapeHtml(s) {
     );
 
 }
+
+let directory=[],directoryStatus='Loading stores…';
+function drawDirectory(){
+  const q=document.getElementById('storeFilter').value.trim().toLowerCase();
+  const list=document.getElementById('directoryRows');
+  list.replaceChildren();
+  for(const [name,id] of directory){
+    if(!(name+' '+id).toLowerCase().includes(q))continue;
+    const entry=document.createElement('li'), detail=document.createElement('small');
+    entry.textContent=name;
+    detail.textContent=id;
+    entry.append(detail);
+    list.append(entry);
+  }
+  if(!list.childElementCount)list.textContent=directory.length?'No matching stores':directoryStatus;
+}
+async function refreshDirectory(force=false){
+  try{
+    directory=(await sharedSheet.read('stores',force)).rows.sort((a,b)=>a[0].localeCompare(b[0]));
+  }catch{directoryStatus='Could not load stores. Try again when online.'}
+  drawDirectory();
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const open=document.getElementById('openStores');
+  if(!open)return;
+  const filter=document.getElementById('storeFilter');
+  open.onclick=()=>{
+    filter.value='';
+    drawDirectory();
+    document.getElementById('storeDirectory').showModal();
+    filter.focus();
+    void refreshDirectory();
+  };
+  filter.oninput=drawDirectory;
+  void refreshDirectory();
+  setInterval(()=>{
+    if(!document.hidden){void refreshDirectory();void updateInventoryInBackground();}
+  },900000);
+});

@@ -2,7 +2,7 @@
 // EASY SCAN SERVICE WORKER
 // ============================================================
 
-const CACHE = "easy-scan-v1.3.3";
+const CACHE = "easy-scan-v1.3.4";
 
 const INVENTORY_BACKUP_CACHE = "easyScanInventoryBackup-v1";
 
@@ -55,7 +55,7 @@ self.addEventListener("activate", event => {
 
         keys.map(key => {
 
-          if (key !== CACHE && key !== INVENTORY_BACKUP_CACHE) {
+          if (key.startsWith("easy-scan-v") && key !== CACHE) {
             return caches.delete(key);
           }
 
