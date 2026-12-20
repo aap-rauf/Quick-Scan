@@ -15,23 +15,13 @@
 
   <!--Add JsBarcode for offline barcode generation -->
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-<style>
-#openStores,#storeDirectory button {background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;min-height:40px;padding:0 12px;font:inherit}
-#openStores{margin-left:auto;margin-right:8px;font-size:14px}
-#storeDirectory{width:min(420px,90vw);box-sizing:border-box;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:16px;margin:auto}
-#storeDirectory::backdrop{background:#0006}
-#storeDirectory form{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-#storeFilter{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--page-bg);color:var(--text);border-radius:8px;font:inherit;padding:10px}
-#directoryRows{max-height:55vh;overflow:auto;margin:8px 0 0;padding:0;list-style:none}
-#directoryRows li{padding:12px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
-#directoryRows small{display:block;color:var(--muted);margin-top:4px}
-</style></head>
+</head>
 
 <body>
   <div class="app-toolbar">
     <header>
       <h1 id="refreshDataButton">Easy Scan</h1>
-      <button type="button" id="openStores" aria-haspopup="dialog">Stores</button><button id="themeToggle" aria-label="Toggle theme">🌙</button>
+      <button id="themeToggle" aria-label="Toggle theme">🌙</button>
     </header>
 
     <!-- Search bar directly under header -->
@@ -59,11 +49,6 @@
 
   <div id="signature">Rauf..</div>
 
-  <dialog id="storeDirectory" aria-label="Stores">
-    <form method="dialog"><strong>Stores</strong><button>Close</button></form>
-    <input id="storeFilter" type="search" placeholder="Search store name or ID" aria-label="Search store name or ID" autocomplete="off">
-    <ul id="directoryRows"></ul>
-  </dialog>
   <!-- Main script -->
   <script src="script.js"></script>
 

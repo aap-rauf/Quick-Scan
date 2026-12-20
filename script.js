@@ -9,7 +9,6 @@ const sharedSheet = (() => {
   const base = 'https://docs.google.com/spreadsheets/d/1vtZ2Xmb4eKPFs_v-D-nVNAm2_d2TtqqaMFO93TtaKxM/gviz/tq?headers=1&tqx=out:json&';
   const feeds = {
     products: ['gid=194156590&range=A1:D', ['sku','product name','barcodes']],
-    stores: ['gid=97757198&range=A1:B', ['store name','store id']]
   };
   const db = new Promise((resolve,reject)=>{
     const req=indexedDB.open('shared-store-directory-v1',1);
@@ -158,7 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
       () => {
 
         reloadSheetData();
-        refreshDirectory(true);
+
 
       }
     );
@@ -1707,41 +1706,6 @@ function escapeHtml(s) {
 
 }
 
-let directory=[],directoryStatus='Loading stores…';
-function drawDirectory(){
-  const q=document.getElementById('storeFilter').value.trim().toLowerCase();
-  const list=document.getElementById('directoryRows');
-  list.replaceChildren();
-  for(const [name,id] of directory){
-    if(!(name+' '+id).toLowerCase().includes(q))continue;
-    const entry=document.createElement('li'), detail=document.createElement('small');
-    entry.textContent=name;
-    detail.textContent=id;
-    entry.append(detail);
-    list.append(entry);
-  }
-  if(!list.childElementCount)list.textContent=directory.length?'No matching stores':directoryStatus;
-}
-async function refreshDirectory(force=false){
-  try{
-    directory=(await sharedSheet.read('stores',force)).rows.sort((a,b)=>a[0].localeCompare(b[0]));
-  }catch{directoryStatus='Could not load stores. Try again when online.'}
-  drawDirectory();
-}
-document.addEventListener('DOMContentLoaded',()=>{
-  const open=document.getElementById('openStores');
-  if(!open)return;
-  const filter=document.getElementById('storeFilter');
-  open.onclick=()=>{
-    filter.value='';
-    drawDirectory();
-    document.getElementById('storeDirectory').showModal();
-    filter.focus();
-    void refreshDirectory();
-  };
-  filter.oninput=drawDirectory;
-  void refreshDirectory();
-  setInterval(()=>{
-    if(!document.hidden){void refreshDirectory();void updateInventoryInBackground();}
-  },900000);
-});
+setInterval(()=>{
+  if(!document.hidden)void updateInventoryInBackground();
+},900000);
