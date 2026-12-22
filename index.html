@@ -40,6 +40,15 @@
   </div>
 
   <main>
+    <aside id="installCard" hidden aria-label="Install Easy Scan">
+      <img src="icons/icon-192.png" width="32" height="32" alt="" />
+      <div class="install-copy">
+        <strong>Easy Scan</strong>
+        <span id="installHelp">Add to home screen</span>
+      </div>
+      <button id="installApp" type="button" aria-label="Install Easy Scan" hidden>Install</button>
+    </aside>
+
     <!-- Recently searched -->
     <div id="recentSearches"></div>
 
@@ -69,6 +78,57 @@
         searchBox.dispatchEvent(new Event("input", { bubbles: true }));
       });
       updateClearButton();
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const card = document.getElementById("installCard");
+      const button = document.getElementById("installApp");
+      const help = document.getElementById("installHelp");
+      const standalone = matchMedia("(display-mode: standalone)");
+      const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      let installPrompt;
+      let installed = standalone.matches || navigator.standalone;
+
+      function hideInstall() {
+        installPrompt = undefined;
+        card.hidden = true;
+        button.hidden = true;
+      }
+
+      window.addEventListener("beforeinstallprompt", event => {
+        if (installed || standalone.matches) return;
+        event.preventDefault();
+        installPrompt = event;
+        help.textContent = "Add to home screen";
+        card.hidden = false;
+        button.hidden = false;
+      });
+
+      button.addEventListener("click", async () => {
+        const prompt = installPrompt;
+        if (!prompt) return;
+        hideInstall();
+        try {
+          await prompt.prompt();
+        } catch {
+          if (installed || standalone.matches || installPrompt) return;
+          help.textContent = "Open the browser menu to install";
+          card.hidden = false;
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        installed = true;
+        hideInstall();
+      });
+
+      if (!installed && isAppleMobile) {
+        help.textContent = "Tap Share → Add to Home Screen";
+        card.hidden = false;
+      }
     })();
   </script>
 
