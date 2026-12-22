@@ -721,3 +721,54 @@ main {
   outline: 2px solid var(--accent-text);
   outline-offset: -2px;
 }
+
+#installCard {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px auto;
+  padding: 12px;
+  width: 100%;
+  max-width: 1160px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+#installCard[hidden],
+#installApp[hidden] {
+  display: none;
+}
+
+#installCard img {
+  flex: none;
+  border-radius: 8px;
+}
+
+.install-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+#installHelp {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+#installApp {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: #121212;
+  font: inherit;
+  font-weight: 600;
+}
+
+#installApp:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
