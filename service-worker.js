@@ -2,7 +2,7 @@
 // EASY SCAN SERVICE WORKER
 // ============================================================
 
-const CACHE = "easy-scan-v1.3.12";
+const CACHE = "easy-scan-v1.3.13";
 
 const INVENTORY_BACKUP_CACHE = "easyScanInventoryBackup-v1";
 
@@ -118,7 +118,8 @@ self.addEventListener("fetch", event => {
   //
 
   if (
-    requestURL.hostname === "docs.google.com"
+    requestURL.hostname === "docs.google.com" ||
+    event.request.cache === "no-store"
   ) {
 
     return;
