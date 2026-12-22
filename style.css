@@ -80,6 +80,8 @@ button {
   cursor: pointer;
 }
 
+#shareApp,
+
 #themeToggle {
   display: grid;
   width: 44px;
@@ -94,19 +96,23 @@ button {
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
+html[data-theme="light"] #shareApp,
 html[data-theme="light"] #themeToggle {
   border-color: #e8d981;
 }
 
+html[data-theme="dark"] #shareApp,
 html[data-theme="dark"] #themeToggle {
   border-color: rgba(255, 215, 0, 0.3);
 }
 
+html[data-theme] #shareApp:hover,
 html[data-theme] #themeToggle:hover {
   transform: translateY(-1px);
   border-color: var(--color-accent);
 }
 
+#shareApp:focus-visible,
 #themeToggle:focus-visible,
 #searchBox:focus-visible,
 .barcode-option:focus-visible,
@@ -548,6 +554,8 @@ main {
     font-size: 16px;
   }
 
+  #shareApp,
+
   #themeToggle {
     width: 44px;
     height: 44px;
@@ -583,6 +591,8 @@ main {
     padding: 16px 20px;
     font-size: 18px;
   }
+
+  #shareApp,
 
   #themeToggle {
     width: 46px;
@@ -673,6 +683,8 @@ main {
     padding: 12px 16px;
     font-size: 15px;
   }
+
+  #shareApp,
 
   #themeToggle {
     width: 48px;
@@ -771,7 +783,10 @@ main {
   gap: 8px;
 }
 
-#shareApp,
+#shareApp {
+  color: var(--text);
+}
+
 #copyShareUrl,
 .share-close {
   min-height: 44px;
@@ -784,7 +799,6 @@ main {
   font-weight: 600;
 }
 
-#shareApp:hover,
 .share-close:hover {
   background: var(--surface-soft);
 }
