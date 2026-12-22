@@ -2,7 +2,7 @@
 // EASY SCAN SERVICE WORKER
 // ============================================================
 
-const CACHE = "easy-scan-v1.3.9";
+const CACHE = "easy-scan-v1.3.10";
 
 const INVENTORY_BACKUP_CACHE = "easyScanInventoryBackup-v1";
 
@@ -12,6 +12,8 @@ const ASSETS = [
   "./style.css",
   "./script.js",
   "./manifest.json",
+  "./share.js",
+  "./vendor/qrcode.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];
