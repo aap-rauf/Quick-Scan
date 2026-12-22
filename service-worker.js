@@ -2,7 +2,7 @@
 // EASY SCAN SERVICE WORKER
 // ============================================================
 
-const CACHE = "easy-scan-v1.3.7";
+const CACHE = "easy-scan-v1.3.8";
 
 const INVENTORY_BACKUP_CACHE = "easyScanInventoryBackup-v1";
 
