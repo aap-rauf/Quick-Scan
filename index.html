@@ -7,6 +7,7 @@
 
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#FFD700" />
+  <meta name="app-release" content="easy-scan-v1.3.12" />
 
   <link rel="icon" href="icons/icon-192.png" sizes="192x192" />
   <link rel="apple-touch-icon" href="icons/icon-512.png" />
@@ -78,6 +79,8 @@
     <button id="copyShareUrl" type="button">Copy link</button>
     <p id="shareStatus" role="status"></p>
   </dialog>
+
+  <div id="updateNotice" role="status" hidden></div>
 
   <div id="signature">Rauf..</div>
 
@@ -162,69 +165,6 @@
   <script defer src="vendor/qrcode.js"></script>
   <script defer src="share.js"></script>
 
-  <!-- Service worker -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker
-        .register('./service-worker.js')
-        .then(reg => {
-
-          // Check for a new version
-          reg.addEventListener('updatefound', () => {
-            const newWorker = reg.installing;
-
-            if (!newWorker) return;
-
-            newWorker.addEventListener('statechange', () => {
-
-              // First installation
-              if (
-                newWorker.state === 'installed' &&
-                !navigator.serviceWorker.controller
-              ) {
-                newWorker.postMessage({
-                  action: 'skipWaiting'
-                });
-                return;
-              }
-
-              // App update available
-              if (
-                newWorker.state === 'installed' &&
-                navigator.serviceWorker.controller
-              ) {
-                if (confirm('New version available. Update now?')) {
-                  newWorker.postMessage({
-                    action: 'skipWaiting'
-                  });
-                }
-              }
-            });
-          });
-
-          // Handle a waiting service worker
-          if (
-            reg.waiting &&
-            navigator.serviceWorker.controller
-          ) {
-            if (confirm('New version available. Update now?')) {
-              reg.waiting.postMessage({
-                action: 'skipWaiting'
-              });
-            }
-          }
-        })
-        .catch(e => {
-          console.warn('SW register failed', e);
-        });
-
-      navigator.serviceWorker.addEventListener(
-        'controllerchange',
-        () => {
-          window.location.reload();
-        }
-      );
-    }
-  </script>
+  <script defer src="app-update.js"></script>
 </body>
 </html>
