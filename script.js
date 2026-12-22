@@ -171,11 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateInventoryInBackground();
 
     // Keep a query entered while Cache Storage was loading.
-    if (searchBox.value.trim()) {
-      searchBox.dispatchEvent(
-        new Event("input", { bubbles: true })
-      );
-    }
+    queueMicrotask(replaySearch);
   };
 
   const savedInventory = getSavedInventory();
@@ -209,9 +205,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     const q =
-      e.target.value
-        .trim()
-        .toLowerCase();
+      normalizeSearch(e.target.value);
 
 
     // Cancel previous history timer
@@ -262,7 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
           font-weight:600;
           margin-top:8px;
         ">
-          Not Found
+          <span data-search-miss>No matching item</span>
         </div>
 
       `;
@@ -299,10 +293,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // Prefer the barcode that matched the search, falling back to the
     // product's first barcode for SKU searches.
     let selectedBarcode =
-      barcodes.find(barcode => barcode.toLowerCase() === q) ||
-      (String(item.sku || "").toLowerCase() === q
+      barcodes.find(barcode => normalizeSearch(barcode) === q) ||
+      (normalizeSearch(item.sku) === q
         ? ""
-        : barcodes.find(barcode => barcode.toLowerCase().endsWith(q))) ||
+        : barcodes.find(barcode => normalizeSearch(barcode).endsWith(q))) ||
       barcodes[0] || "";
 
     const barcodeDisplay = `
@@ -579,9 +573,11 @@ function showFirstLoad() {
 
       setTimeout(() => {
 
-        resultEl.innerHTML = "";
-
-        renderHistory();
+        if (!loaderFill.isConnected) return;
+        if (!replaySearch()) {
+          resultEl.innerHTML = "";
+          renderHistory();
+        }
 
       }, 260);
 
@@ -741,9 +737,8 @@ async function updateInventoryInBackground() {
     loadFailed = false;
 
 
-    // IMPORTANT:
-    // Do NOT destroy the user's current result.
-    // The new inventory will be used for the next search.
+    // Retry misses against the refreshed inventory without replacing a selected result.
+    if (document.querySelector("[data-search-miss]")) replaySearch();
 
   }
 
@@ -932,13 +927,24 @@ async function getInventoryBackup() {
 // PROCESS GOOGLE SHEET JSON
 // ============================================================
 
+function normalizeSearch(value) {
+  return String(value ?? "").normalize("NFKC").trim().toLowerCase();
+}
+
+function replaySearch() {
+  const input = document.getElementById("searchBox");
+  if (!input?.value.trim()) return false;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  return true;
+}
+
 function processSheetData(rows) {
   return rows.map(([skuOriginal,nameOriginal,barcodeCell]) => {
       const barcodeList =
         barcodeCell
 
-          ? barcodeCell
-              .split(/[,;|]/)
+          ? String(barcodeCell)
+              .split(/[,;|\r\n]/)
               .map(
                 b => b.trim()
               )
@@ -962,14 +968,12 @@ function processSheetData(rows) {
           barcodeList[0] || "",
 
         searchSku:
-          String(
-            skuOriginal
-          ).toLowerCase(),
+          normalizeSearch(skuOriginal),
 
         searchBarcodes:
           barcodeList.map(
             b =>
-              b.toLowerCase()
+              normalizeSearch(b)
           )
 
       };
@@ -1125,6 +1129,7 @@ async function reloadSheetData() {
     );
 
 
+  if (resultEl.querySelector(".loader-container")) return;
   resultEl.innerHTML = `
 
     <div class="loader-container">
@@ -1235,6 +1240,7 @@ async function reloadSheetData() {
 
 
       setTimeout(() => {
+        if (!loaderFill.isConnected || replaySearch()) return;
 
         resultEl.innerHTML = `
 
@@ -1268,6 +1274,7 @@ async function reloadSheetData() {
 
 
       setTimeout(() => {
+        if (!loaderFill.isConnected || replaySearch()) return;
 
         resultEl.innerHTML = `
 
@@ -1304,16 +1311,18 @@ async function reloadSheetData() {
       getSavedInventory();
 
 
-    if (saved) {
+    if (!loaderFill.isConnected) return;
+    if (saved || dataReady) {
 
       data =
-        saved;
+        saved || data;
 
 
       dataReady = true;
       loadFailed = false;
 
 
+      if (replaySearch()) return;
       resultEl.innerHTML = `
 
         <div style="
@@ -1327,6 +1336,8 @@ async function reloadSheetData() {
 
       `;
 
+    } else {
+      resultEl.textContent = "Inventory unavailable. Tap Easy Scan to retry.";
     }
 
   }
