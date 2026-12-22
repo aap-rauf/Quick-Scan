@@ -2,7 +2,7 @@
 // EASY SCAN SERVICE WORKER
 // ============================================================
 
-const CACHE = "easy-scan-v1.3.11";
+const CACHE = "easy-scan-v1.3.13";
 
 const INVENTORY_BACKUP_CACHE = "easyScanInventoryBackup-v1";
 
@@ -13,6 +13,7 @@ const ASSETS = [
   "./script.js",
   "./manifest.json",
   "./share.js",
+  "./app-update.js",
   "./vendor/qrcode.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
@@ -29,7 +30,9 @@ self.addEventListener("install", event => {
 
     caches.open(CACHE).then(async cache => {
 
-      await cache.addAll(ASSETS);
+      await cache.addAll(ASSETS.map(url => new Request(
+        new URL(url, self.registration.scope), { cache: "reload" }
+      )));
 
       // Activate this version immediately.
       await self.skipWaiting();
@@ -83,13 +86,8 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("message", event => {
 
-  if (
-    event.data &&
-    event.data.action === "skipWaiting"
-  ) {
-
-    self.skipWaiting();
-
+  if (event.data?.type === "app-release") {
+    event.source?.postMessage({ type: "app-release", release: CACHE });
   }
 
 });
@@ -120,7 +118,8 @@ self.addEventListener("fetch", event => {
   //
 
   if (
-    requestURL.hostname === "docs.google.com"
+    requestURL.hostname === "docs.google.com" ||
+    event.request.cache === "no-store"
   ) {
 
     return;
@@ -143,7 +142,7 @@ self.addEventListener("fetch", event => {
 
     event.respondWith(
 
-      caches.match("./index.html")
+      caches.match("./index.html", { cacheName: CACHE })
 
         .then(cachedPage => {
 
@@ -210,7 +209,7 @@ self.addEventListener("fetch", event => {
 
   event.respondWith(
 
-    caches.match(event.request)
+    caches.match(event.request, { cacheName: CACHE })
 
       .then(cachedResponse => {
 
