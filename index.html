@@ -89,6 +89,10 @@
       const standalone = matchMedia("(display-mode: standalone)");
       const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isMobile = isAppleMobile || /Android|Mobile/.test(navigator.userAgent) ||
+        navigator.userAgentData?.mobile === true;
+      if (!isMobile) return;
+
       let installPrompt;
       let installed = standalone.matches || navigator.standalone;
 
