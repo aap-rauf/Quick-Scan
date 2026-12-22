@@ -21,7 +21,10 @@
   <div class="app-toolbar">
     <header>
       <h1 id="refreshDataButton">Easy Scan</h1>
-      <button id="themeToggle" aria-label="Toggle theme">🌙</button>
+      <div class="header-actions">
+        <button id="shareApp" type="button" aria-haspopup="dialog">Share</button>
+        <button id="themeToggle" aria-label="Toggle theme">🌙</button>
+      </div>
     </header>
 
     <!-- Search bar directly under header -->
@@ -55,6 +58,19 @@
     <!-- Result area (loader + cards appear here) -->
     <div id="result" role="region" aria-live="polite"></div>
   </main>
+
+  <dialog id="shareDialog" aria-labelledby="shareTitle">
+    <form method="dialog">
+      <button class="share-close" aria-label="Close share panel">×</button>
+    </form>
+    <h2 id="shareTitle">Share Easy Scan</h2>
+    <p>Scan with another phone’s camera to open the app.</p>
+    <canvas id="shareQr" role="img" aria-label="QR code for Easy Scan" hidden></canvas>
+    <label for="shareUrl">App link</label>
+    <input id="shareUrl" type="url" readonly />
+    <button id="copyShareUrl" type="button">Copy link</button>
+    <p id="shareStatus" role="status"></p>
+  </dialog>
 
   <div id="signature">Rauf..</div>
 
@@ -135,6 +151,9 @@
       }
     })();
   </script>
+
+  <script defer src="vendor/qrcode.js"></script>
+  <script defer src="share.js"></script>
 
   <!-- Service worker -->
   <script>
