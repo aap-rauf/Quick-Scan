@@ -22,7 +22,14 @@
     <header>
       <h1 id="refreshDataButton">Easy Scan</h1>
       <div class="header-actions">
-        <button id="shareApp" type="button" aria-haspopup="dialog">Share</button>
+        <button id="shareApp" type="button" aria-label="Share" aria-haspopup="dialog" aria-controls="shareDialog" title="Share">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+          </svg>
+        </button>
         <button id="themeToggle" aria-label="Toggle theme">🌙</button>
       </div>
     </header>
